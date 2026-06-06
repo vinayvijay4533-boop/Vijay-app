@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Vijay">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1a0e">
+<title>Vijay – Mission Reminder</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon.jpg">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{font-family:'Rajdhani',sans-serif;background:#0b1a0e;color:#e8dfc8;height:100%;display:flex;flex-direction:column;}
+.shell{width:100%;max-width:480px;margin:0 auto;height:100vh;display:flex;flex-direction:column;background:linear-gradient(170deg,#0d200f 0%,#091508 55%,#050e05 100%);position:relative;overflow:hidden;}
+.glow{position:absolute;top:0;left:50%;transform:translateX(-50%);width:320px;height:180px;background:radial-gradient(ellipse at 50% 0%,rgba(120,180,80,0.13) 0%,transparent 70%);pointer-events:none;z-index:0;}
+.header{padding:16px 18px 12px;display:flex;align-items:center;gap:14px;border-bottom:1px solid rgba(120,180,80,0.25);position:relative;z-index:2;flex-shrink:0;}
+.icon-wrap{width:54px;height:54px;border-radius:13px;overflow:hidden;border:2px solid rgba(120,180,80,0.55);box-shadow:0 0 22px rgba(80,150,50,0.3);flex-shrink:0;}
+.icon-wrap img{width:100%;height:100%;object-fit:cover;}
+.app-name{font-family:'Bebas Neue',cursive;font-size:30px;color:#7eb84a;letter-spacing:4px;line-height:1;text-shadow:0 0 16px rgba(126,184,74,0.4);}
+.app-sub{font-size:10px;color:rgba(232,223,200,0.42);letter-spacing:2px;text-transform:uppercase;margin-top:1px;}
+.datebar{padding:8px 18px;background:rgba(120,180,80,0.05);border-bottom:1px solid rgba(120,180,80,0.1);display:flex;justify-content:space-between;align-items:center;position:relative;z-index:2;flex-shrink:0;}
+.dtext{font-size:12px;color:rgba(232,223,200,0.5);}
+.ttext{font-size:13px;color:#7eb84a;font-weight:700;letter-spacing:1px;}
+.stats{display:flex;gap:8px;padding:10px 14px;position:relative;z-index:2;flex-shrink:0;}
+.scard{flex:1;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:7px;text-align:center;}
+.snum{font-family:'Bebas Neue',cursive;font-size:22px;line-height:1;}
+.snum.t{color:#7eb84a;}.snum.d{color:#4fc97e;}.snum.p{color:#e05252;}
+.slbl{font-size:10px;color:rgba(232,223,200,0.38);letter-spacing:1px;text-transform:uppercase;}
+.install-bar{margin:0 14px 6px;background:rgba(126,184,74,0.1);border:1px solid rgba(126,184,74,0.4);border-radius:10px;padding:8px 14px;font-size:13px;color:#7eb84a;font-weight:700;display:none;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:2;flex-shrink:0;}
+.install-bar.show{display:flex;}
+.install-btn{background:#7eb84a;color:#091508;border:none;border-radius:7px;padding:6px 16px;font-family:'Rajdhani',sans-serif;font-size:13px;font-weight:700;cursor:pointer;letter-spacing:1px;}
+.alertbar{margin:0 14px 6px;background:rgba(224,82,82,0.1);border:1px solid rgba(224,82,82,0.35);border-radius:10px;padding:8px 12px;font-size:13px;color:#e05252;font-weight:700;display:none;align-items:center;gap:8px;position:relative;z-index:2;flex-shrink:0;}
+.alertbar.show{display:flex;}
+.sec{padding:3px 18px 5px;font-size:10px;letter-spacing:2.5px;text-transform:uppercase;color:rgba(126,184,74,0.6);font-weight:700;position:relative;z-index:2;flex-shrink:0;}
+.tasklist{flex:1;padding:0 13px;display:flex;flex-direction:column;gap:9px;position:relative;z-index:2;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-bottom:10px;}
+.empty{text-align:center;padding:40px 20px;color:rgba(232,223,200,0.22);font-size:14px;display:none;}
+.empty.show{display:block;}
+.tcard{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-left:3px solid #7eb84a;border-radius:12px;padding:11px;display:flex;align-items:flex-start;gap:10px;}
+.tcard:active{background:rgba(255,255,255,0.08);}
+.tcard.done{border-left-color:#3d6b3d;opacity:0.48;}
+.tcard.urgent{border-left-color:#e05252;}
+.cbtn{width:22px;height:22px;border-radius:50%;border:2px solid rgba(126,184,74,0.5);background:transparent;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-top:1px;}
+.tcard.done .cbtn{background:#4fc97e;border-color:#4fc97e;}
+.cico{display:none;font-size:12px;color:#fff;font-weight:900;}
+.tcard.done .cico{display:block;}
+.tbody{flex:1;min-width:0;}
+.ttitle{font-size:15px;font-weight:600;color:#e8dfc8;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.tcard.done .ttitle{text-decoration:line-through;color:rgba(232,223,200,0.3);}
+.tmeta{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap;}
+.ttime{font-size:12px;color:#7eb84a;font-weight:600;}
+.pbadge{font-size:10px;padding:1px 7px;border-radius:20px;font-weight:700;letter-spacing:0.5px;text-transform:uppercase;}
+.pbadge.high{background:rgba(224,82,82,0.15);color:#e05252;}
+.pbadge.medium{background:rgba(126,184,74,0.12);color:#7eb84a;}
+.pbadge.low{background:rgba(79,201,126,0.12);color:#4fc97e;}
+.dbtn{background:transparent;border:none;color:rgba(232,223,200,0.18);font-size:20px;cursor:pointer;padding:0 3px;line-height:1;flex-shrink:0;}
+.dbtn:active{color:#e05252;}
+.addbar{flex-shrink:0;background:rgba(9,21,8,0.98);border-top:1px solid rgba(120,180,80,0.18);padding:9px 13px 16px;position:relative;z-index:10;}
+.addrow{display:flex;gap:7px;margin-bottom:7px;}
+.tinput{flex:1;background:rgba(255,255,255,0.05);border:1px solid rgba(126,184,74,0.25);border-radius:10px;padding:9px 12px;color:#e8dfc8;font-family:'Rajdhani',sans-serif;font-size:15px;font-weight:500;outline:none;}
+.tinput::placeholder{color:rgba(232,223,200,0.27);}
+.tinput:focus{border-color:rgba(126,184,74,0.6);}
+.abtn{background:#7eb84a;border:none;border-radius:10px;width:44px;height:44px;font-size:26px;color:#091508;font-weight:900;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.abtn:active{background:#5a9030;}
+.metarow{display:flex;gap:6px;align-items:center;}
+.minput{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.09);border-radius:8px;padding:5px 8px;color:#e8dfc8;font-family:'Rajdhani',sans-serif;font-size:13px;outline:none;}
+select.minput option{background:#0d200f;}
+::-webkit-scrollbar{width:3px;}::-webkit-scrollbar-thumb{background:rgba(126,184,74,0.2);border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="glow"></div>
+  <div class="header">
+    <div class="icon-wrap"><img src="icon.jpg" alt="Balidan"></div>
+    <div>
+      <div class="app-name">VIJAY</div>
+      <div class="app-sub">Mission Task Reminder</div>
+    </div>
+  </div>
+  <div class="datebar">
+    <span class="dtext" id="ddisp"></span>
+    <span class="ttext" id="tdisp"></span>
+  </div>
+  <div class="stats">
+    <div class="scard"><div class="snum t" id="sc-t">0</div><div class="slbl">Total</div></div>
+    <div class="scard"><div class="snum d" id="sc-d">0</div><div class="slbl">Done</div></div>
+    <div class="scard"><div class="snum p" id="sc-p">0</div><div class="slbl">Pending</div></div>
+  </div>
+  <div class="install-bar" id="install-bar">
+    <span>📲 Install VIJAY App</span>
+    <button class="install-btn" id="install-btn">INSTALL</button>
+  </div>
+  <div class="alertbar" id="alertbar"><span>⚡</span><span id="alerttxt"></span></div>
+  <div class="sec">Active Missions</div>
+  <div class="tasklist" id="tasklist">
+    <div class="empty show" id="empty">No missions yet.<br>Add your first task below.</div>
+  </div>
+  <div class="addbar">
+    <div class="addrow">
+      <input class="tinput" id="ti" placeholder="Add a new mission..." maxlength="80"/>
+      <button class="abtn" onclick="addTask()">+</button>
+    </div>
+    <div class="metarow">
+      <input type="time" class="minput" id="tmi"/>
+      <select class="minput" id="pri">
+        <option value="medium">Medium</option>
+        <option value="high">High</option>
+        <option value="low">Low</option>
+      </select>
+      <input type="date" class="minput" id="di"/>
+    </div>
+  </div>
+</div>
+<script>
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('sw.js').then(()=>console.log('SW ready')).catch(e=>console.log(e));
+}
+var deferredPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  e.preventDefault();deferredPrompt=e;
+  document.getElementById('install-bar').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click',function(){
+  if(deferredPrompt){deferredPrompt.prompt();deferredPrompt.userChoice.then(function(){deferredPrompt=null;document.getElementById('install-bar').classList.remove('show');});}
+});
+window.addEventListener('appinstalled',function(){document.getElementById('install-bar').classList.remove('show');});
+var tasks=JSON.parse(localStorage.getItem('vijay_v3')||'[]');
+function save(){localStorage.setItem('vijay_v3',JSON.stringify(tasks));}
+function fmt(t){if(!t)return'';var p=t.split(':'),h=parseInt(p[0]),m=p[1];return(h%12||12)+':'+m+(h>=12?' PM':' AM');}
+function render(){
+  var list=document.getElementById('tasklist'),empty=document.getElementById('empty');
+  var active=tasks.filter(function(t){return!t.deleted;});
+  list.innerHTML='';
+  if(!active.length){list.appendChild(empty);empty.classList.add('show');stats();return;}
+  empty.classList.remove('show');
+  var pr={high:0,medium:1,low:2};
+  var sorted=active.filter(function(t){return!t.done;}).sort(function(a,b){return(pr[a.priority]||1)-(pr[b.priority]||1);}).concat(active.filter(function(t){return t.done;}));
+  sorted.forEach(function(t){
+    var c=document.createElement('div');
+    c.className='tcard'+(t.done?' done':'')+(t.priority==='high'&&!t.done?' urgent':'');
+    c.innerHTML='<button class="cbtn" onclick="toggle(''+t.id+'')"><span class="cico">✓</span></button>'
+      +'<div class="tbody"><div class="ttitle">'+t.title+'</div>'
+      +'<div class="tmeta">'+(t.time?'<span class="ttime">🕐 '+fmt(t.time)+'</span>':'')
+      +(t.date?'<span style="font-size:11px;color:rgba(232,223,200,0.35);">📅 '+t.date+'</span>':'')
+      +'<span class="pbadge '+t.priority+'">'+t.priority+'</span></div></div>'
+      +'<button class="dbtn" onclick="del(''+t.id+'')">×</button>';
+    list.appendChild(c);
+  });
+  stats();
+}
+function stats(){
+  var a=tasks.filter(function(t){return!t.deleted;}),d=a.filter(function(t){return t.done;}).length;
+  document.getElementById('sc-t').textContent=a.length;
+  document.getElementById('sc-d').textContent=d;
+  document.getElementById('sc-p').textContent=a.length-d;
+}
+function addTask(){
+  var ti=document.getElementById('ti'),title=ti.value.trim();
+  if(!title){ti.focus();ti.style.borderColor='rgba(224,82,82,0.7)';setTimeout(function(){ti.style.borderColor='';},900);return;}
+  tasks.unshift({id:'t'+Date.now(),title:title,time:document.getElementById('tmi').value,date:document.getElementById('di').value,priority:document.getElementById('pri').value,done:false,alerted:false});
+  save();render();ti.value='';document.getElementById('tmi').value='';document.getElementById('pri').value='medium';ti.focus();
+}
+function toggle(id){var t=tasks.find(function(x){return x.id===id;});if(t){t.done=!t.done;save();render();}}
+function del(id){tasks=tasks.filter(function(x){return x.id!==id;});save();render();}
+function clock(){
+  var n=new Date();
+  var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  document.getElementById('ddisp').textContent=days[n.getDay()]+', '+n.getDate()+' '+months[n.getMonth()]+' '+n.getFullYear();
+  var h=n.getHours(),m=n.getMinutes(),s=n.getSeconds(),ap=h>=12?'PM':'AM';
+  h=h%12||12;
+  document.getElementById('tdisp').textContent=h+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0')+' '+ap;
+  var cur=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  var today=n.toISOString().split('T')[0];
+  var due=tasks.filter(function(t){return!t.done&&!t.deleted&&t.time===cur&&(!t.date||t.date===today)&&!t.alerted;});
+  if(due.length){
+    document.getElementById('alerttxt').textContent='Mission Alert: '+due.map(function(t){return t.title;}).join(' | ');
+    document.getElementById('alertbar').classList.add('show');
+    due.forEach(function(t){t.alerted=true;});save();
+    setTimeout(function(){document.getElementById('alertbar').classList.remove('show');},9000);
+    if('Notification' in window&&Notification.permission==='granted')due.forEach(function(t){new Notification('VIJAY',{body:t.title});});
+  }
+}
+document.getElementById('ti').addEventListener('keydown',function(e){if(e.key==='Enter')addTask();});
+document.getElementById('di').value=new Date().toISOString().split('T')[0];
+if('Notification' in window&&Notification.permission==='default')Notification.requestPermission();
+render();clock();setInterval(clock,1000);
+</script>
+</body>
+</html>
